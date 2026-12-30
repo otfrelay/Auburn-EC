@@ -1,9 +1,9 @@
-html_content = """<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Route B — West-Side Bypass Map (Auburn, AL to East Cobb, GA)</title>
+  <title>Route B — West-Side Bypass Map (Auburn, AL to East Cobb, GA via Roanoke, AL)</title>
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -450,14 +450,13 @@ html_content = """<!DOCTYPE html>
       <div class="brand">
         <span class="badge">Route B</span>
         <div class="title-wrap">
-          <div class="title">Auburn, AL &rarr; East Cobb, GA &bull; West-Side Bypass</div>
-          <div class="subtitle">~140 mi &bull; US-29 N &rarr; US-27 N &rarr; GA-61 N &rarr; GA-120 E &bull; 5-Mile Grid Overlay</div>
+          <div class="title">Auburn, AL &rarr; East Cobb, GA &bull; West-Side Bypass (via Roanoke)</div>
+          <div class="subtitle">~153 mi &bull; US-431 N &rarr; AL-22 E / GA-34 E &rarr; US-27 N &rarr; GA-61 N &rarr; GA-120 E &bull; 5-Mile Grid</div>
         </div>
       </div>
       <div class="controls">
         <select id="basemapSelect" class="ctrl-select" aria-label="Basemap">
-          <option value="voyager" selected>CartoDB Voyager</option>
-          <option value="osm">OpenStreetMap</option>
+          <option value="osm" selected>OpenStreetMap</option>
           <option value="topo">OpenTopoMap</option>
         </select>
         <button id="gridToggle" class="ctrl-btn active" type="button">5-Mi Grid: ON</button>
@@ -467,8 +466,8 @@ html_content = """<!DOCTYPE html>
 
     <nav class="tabs" id="tabBar" role="tablist">
       <button class="tab active" data-view="0" role="tab">Overview</button>
-      <button class="tab" data-view="1" role="tab">Sheet 1: Auburn &rarr; LaGrange</button>
-      <button class="tab" data-view="2" role="tab">Sheet 2: LaGrange &rarr; Carrollton</button>
+      <button class="tab" data-view="1" role="tab">Sheet 1: Auburn &rarr; Roanoke</button>
+      <button class="tab" data-view="2" role="tab">Sheet 2: Roanoke &rarr; Carrollton</button>
       <button class="tab" data-view="3" role="tab">Sheet 3: Carrollton &rarr; Dallas</button>
       <button class="tab" data-view="4" role="tab">Sheet 4: Dallas &rarr; East Cobb</button>
     </nav>
@@ -478,7 +477,7 @@ html_content = """<!DOCTYPE html>
 
       <div class="map-pill" aria-hidden="true">
         <div class="pill-row"><span class="line-swatch primary"></span> Route B (West-Side Bypass)</div>
-        <div class="pill-row"><span class="line-swatch alt"></span> Alternate Connector (I-85 / US-278)</div>
+        <div class="pill-row"><span class="line-swatch alt"></span> Optional Connector (US-278 Hiram)</div>
         <div class="pill-row"><span class="line-swatch grid"></span> 5 mi &times; 5 mi Reference Grid</div>
       </div>
 
@@ -489,13 +488,24 @@ html_content = """<!DOCTYPE html>
         </div>
         <div class="drawer-body">
           <div class="alert-box">
-            <strong>Time Zone Notice:</strong> Auburn, AL is <strong>Central Time (CT)</strong>. LaGrange &amp; East Cobb, GA are <strong>Eastern Time (ET, +1 hr)</strong>. All rendezvous times are in <strong>ET</strong>.
+            <strong>Time Zone Notice:</strong> Auburn &amp; Roanoke, AL are <strong>Central Time (CT)</strong>. Crossing into Georgia on AL-22 E / GA-34 E toward Franklin shifts to <strong>Eastern Time (ET, +1 hr)</strong>.
+          </div>
+
+          <div class="brief-section">
+            <h4>Route B Summary (~153 mi)</h4>
+            <ul>
+              <li><strong>Auburn &rarr; Roanoke, AL (~45 mi):</strong> US-431 North via Opelika, LaFayette, and Five Points.</li>
+              <li><strong>Roanoke, AL &rarr; Franklin, GA (~22 mi):</strong> AL-22 East across the AL/GA line onto GA-34 East into Franklin.</li>
+              <li><strong>Franklin &rarr; Carrollton, GA (~25 mi):</strong> US-27 North via Roopville.</li>
+              <li><strong>Carrollton &rarr; Dallas, GA (~28 mi):</strong> GA-61 North through Villa Rica (crossing I-20).</li>
+              <li><strong>Dallas &rarr; East Cobb, GA (~24 mi):</strong> GA-120 East (Dallas Hwy / Roswell Rd) through Marietta across I-75.</li>
+            </ul>
           </div>
 
           <div class="brief-section">
             <h4>Standing Triggers</h4>
             <ul>
-              <li><strong>Half-Tank Rule:</strong> Keep fuel &ge; 1/2 tank in Auburn (zero fuel stops required to Exit 13 or East Cobb).</li>
+              <li><strong>Half-Tank Rule:</strong> Keep fuel &ge; 1/2 tank in Auburn (zero fuel stops required to East Cobb).</li>
               <li><strong>Comms-Down Trigger:</strong> Cellular AND internet completely down for 12+ continuous hours &rarr; depart at first light next morning.</li>
             </ul>
           </div>
@@ -503,7 +513,7 @@ html_content = """<!DOCTYPE html>
           <div class="brief-section">
             <h4>Halfway Rendezvous (I-85 Exit 13, LaGrange)</h4>
             <ul>
-              <li><strong>Rally Point A (Primary):</strong> Waffle House, 110 Timberwolf Dr, LaGrange, GA 30240 (45 mi N of Auburn).</li>
+              <li><strong>Rally Point A (Primary):</strong> Waffle House, 110 Timberwolf Dr, LaGrange, GA 30240.</li>
               <li><strong>Rally Point B (Backup):</strong> McDonald&rsquo;s, 2408 Whitesville Rd, LaGrange, GA 30240.</li>
               <li><strong>Zero-GPS Landmark:</strong> Great Wolf Lodge (150 Tom Hall Pkwy) visible from I-85 at Exit 13.</li>
               <li><strong>Meet-Up Windows:</strong> Days 2, 3, and 4 from <strong>12:00 PM &ndash; 1:00 PM ET</strong> (hold 60 min in outer parking perimeter).</li>
@@ -525,7 +535,7 @@ html_content = """<!DOCTYPE html>
       <div class="cue-info">
         <div class="cue-title">
           <span id="cueHeading">Overview &mdash; Full Route B Corridor</span>
-          <span class="cue-dist" id="cueDist">~140 miles total</span>
+          <span class="cue-dist" id="cueDist">~153 miles total</span>
         </div>
         <div class="cue-text" id="cueText">
           Click any sheet tab or dashed map box to inspect each leg in detail.
@@ -544,13 +554,8 @@ html_content = """<!DOCTYPE html>
   ></script>
   <script>
     (function () {
-      // Base tile layers (HTTPS-only)
+      // Base tile layers (HTTPS-only: OpenStreetMap & OpenTopoMap)
       const basemaps = {
-        voyager: L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-          attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
-          subdomains: "abcd",
-          maxZoom: 19
-        }),
         osm: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
           attribution: "&copy; OpenStreetMap contributors",
           maxZoom: 19
@@ -562,49 +567,41 @@ html_content = """<!DOCTYPE html>
       };
 
       const map = L.map("map", {
-        center: [33.32, -85.00],
+        center: [33.32, -85.05],
         zoom: 9,
-        layers: [basemaps.voyager],
+        layers: [basemaps.osm],
         zoomControl: true
       });
 
       L.control.scale({ imperial: true, metric: false, position: "bottomleft" }).addTo(map);
 
-      // Route B primary polyline (US-29 N -> US-27 N -> GA-61 N -> GA-120 E)
+      // Route B primary polyline (US-431 N -> AL-22 E / GA-34 E -> US-27 N -> GA-61 N -> GA-120 E)
       const routeBCoords = [
-        [32.6099, -85.4808], // Auburn, AL
-        [32.6454, -85.3783], // Opelika (US-29 N)
-        [32.7350, -85.2900], // Cusseta / US-29 N
-        [32.8685, -85.1905], // Lanett, AL
-        [32.8779, -85.1833], // West Point, GA (AL/GA border, ET)
-        [32.9972, -85.0289], // LaGrange Exit 13 / Rally Point A area
-        [33.0393, -85.0313], // LaGrange, GA (US-27 N)
-        [33.1620, -85.0680], // US-27 N north of LaGrange
-        [33.2776, -85.0980], // Franklin, GA
-        [33.4320, -85.0910], // Roopville / US-27 N
+        [32.6082, -85.4799], // Auburn, AL
+        [32.6454, -85.3783], // Opelika, AL (connect to US-431 N)
+        [32.7720, -85.3940], // US-431 N south of LaFayette
+        [32.8998, -85.4011], // LaFayette, AL (US-431 N)
+        [33.0168, -85.3519], // Five Points, AL (US-431 N)
+        [33.1512, -85.3722], // Roanoke, AL (turn east onto AL-22 E)
+        [33.1562, -85.2916], // Rock Mills, AL (AL-22 E)
+        [33.1860, -85.2350], // AL/GA State Line (AL-22 E -> GA-34 E, ET +1 hr)
+        [33.2310, -85.1660], // GA-34 E toward Franklin
+        [33.2776, -85.0980], // Franklin, GA (turn north onto US-27 N)
+        [33.4557, -85.1302], // Roopville, GA (US-27 N)
         [33.5801, -85.0766], // Carrollton, GA (GA-61 N)
         [33.6580, -84.9960], // GA-61 N toward Villa Rica
         [33.7321, -84.9191], // Villa Rica, GA (crossing I-20)
         [33.8350, -84.8810], // GA-61 N north of Villa Rica
-        [33.9237, -84.8408], // Dallas, GA (GA-120 E)
+        [33.9245, -84.8413], // Dallas, GA (GA-120 E)
         [33.9310, -84.7150], // GA-120 E (Charles Hardy Pkwy / Dallas Hwy)
         [33.9526, -84.5499], // Marietta, GA (GA-120 E / Roswell Rd)
         [33.9635, -84.5130], // Crossing I-75 corridor
         [33.9837, -84.4273]  // East Cobb, GA
       ];
 
-      // Alternate connectors (I-85 N to Exit 13; US-278 through Hiram)
-      const i85Connector = [
-        [32.6099, -85.4808],
-        [32.6330, -85.3550],
-        [32.7800, -85.2150],
-        [32.8750, -85.1450],
-        [32.9911, -85.0302],
-        [32.9972, -85.0289]
-      ];
-
+      // Optional alternate connector (US-278 through Hiram)
       const hiramConnector = [
-        [33.9237, -84.8408],
+        [33.9245, -84.8413],
         [33.8762, -84.7627], // Hiram (US-278)
         [33.8680, -84.6850], // Powder Springs Rd / US-278 E
         [33.9526, -84.5499]  // Marietta
@@ -622,13 +619,6 @@ html_content = """<!DOCTYPE html>
         weight: 4,
         opacity: 0.95
       }).addTo(map);
-
-      L.polyline(i85Connector, {
-        color: "#2563eb",
-        weight: 2.5,
-        dashArray: "6, 6",
-        opacity: 0.8
-      }).addTo(map).bindTooltip("Optional I-85 N to Exit 13", { sticky: true });
 
       L.polyline(hiramConnector, {
         color: "#2563eb",
@@ -649,80 +639,64 @@ html_content = """<!DOCTYPE html>
 
       const waypoints = [
         {
-          coords: [32.6099, -85.4808],
+          coords: [32.6082, -85.4799],
           label: "S",
           color: "#059669",
           size: 26,
           title: "Start: Auburn, AL (Central Time)",
-          desc: "Depart north on US-29 N through Opelika, Lanett, and West Point (or I-85 N to Exit 13/14)."
+          desc: "Depart northeast to Opelika and head north on US-431 N toward LaFayette and Roanoke (~45 mi)."
         },
         {
-          coords: [32.8779, -85.1833],
-          label: "TZ",
-          color: "#475569",
-          size: 22,
-          title: "West Point, GA (AL/GA Border)",
-          desc: "Cross into Georgia &amp; Eastern Time (+1 hour). Continue US-29 N into LaGrange."
-        },
-        {
-          coords: [32.9972, -85.0289],
-          label: "A",
-          color: "#dc2626",
-          size: 26,
-          title: "Rally Point A: Waffle House (Exit 13)",
-          desc: "110 Timberwolf Dr, LaGrange, GA 30240. Primary halfway rendezvous (45 mi N of Auburn). Days 2&ndash;4, 12:00&ndash;1:00 PM ET."
-        },
-        {
-          coords: [32.9911, -85.0302],
-          label: "B",
-          color: "#d97706",
-          size: 22,
-          title: "Rally Point B (Backup): McDonald's",
-          desc: "2408 Whitesville Rd, LaGrange, GA 30240. Immediately off Exit 13 ramps if Rally Point A is inaccessible."
-        },
-        {
-          coords: [32.9965, -85.0365],
-          label: "L",
-          color: "#2563eb",
-          size: 20,
-          title: "Zero-GPS Landmark: Great Wolf Lodge",
-          desc: "150 Tom Hall Pkwy. Visible from I-85 at Exit 13 to verify exit identity without GPS."
-        },
-        {
-          coords: [33.0393, -85.0313],
+          coords: [32.8998, -85.4011],
           label: "1",
           color: "#ea580c",
           size: 22,
-          title: "LaGrange, GA",
-          desc: "Transition from US-29 N onto US-27 North toward Franklin."
+          title: "LaFayette, AL",
+          desc: "Continue north on US-431 N through Five Points toward Roanoke."
+        },
+        {
+          coords: [33.1512, -85.3722],
+          label: "2",
+          color: "#ea580c",
+          size: 24,
+          title: "Roanoke, AL (~45 mi from Auburn)",
+          desc: "Turn east onto AL-22 East toward the Georgia state line and Franklin, GA (~22 mi)."
+        },
+        {
+          coords: [33.1860, -85.2350],
+          label: "TZ",
+          color: "#475569",
+          size: 22,
+          title: "AL / GA State Line (AL-22 E → GA-34 E)",
+          desc: "Cross into Georgia &amp; Eastern Time (+1 hour). AL-22 E becomes GA-34 E into Franklin."
         },
         {
           coords: [33.2776, -85.0980],
-          label: "2",
-          color: "#ea580c",
-          size: 22,
-          title: "Franklin, GA",
-          desc: "~25 miles north of LaGrange on US-27 N. Continue north on US-27 toward Carrollton."
-        },
-        {
-          coords: [33.5801, -85.0766],
           label: "3",
           color: "#ea580c",
           size: 22,
+          title: "Franklin, GA (~22 mi from Roanoke)",
+          desc: "Turn north onto US-27 North toward Roopville and Carrollton (~25 mi)."
+        },
+        {
+          coords: [33.5801, -85.0766],
+          label: "4",
+          color: "#ea580c",
+          size: 22,
           title: "Carrollton, GA",
-          desc: "~25 miles north of Franklin. Turn onto GA-61 North toward Villa Rica."
+          desc: "~25 miles north of Franklin on US-27 N. Turn onto GA-61 North toward Villa Rica."
         },
         {
           coords: [33.7321, -84.9191],
-          label: "4",
+          label: "5",
           color: "#ea580c",
           size: 22,
           title: "Villa Rica, GA",
           desc: "~15 miles NE of Carrollton on GA-61 N. Cross I-20 and continue north toward Dallas."
         },
         {
-          coords: [33.9237, -84.8408],
-          label: "5",
+          coords: [33.9245, -84.8413],
+          label: "6",
           color: "#ea580c",
           size: 22,
           title: "Dallas, GA",
@@ -730,7 +704,7 @@ html_content = """<!DOCTYPE html>
         },
         {
           coords: [33.9526, -84.5499],
-          label: "6",
+          label: "7",
           color: "#ea580c",
           size: 22,
           title: "Marietta, GA",
@@ -743,6 +717,14 @@ html_content = """<!DOCTYPE html>
           size: 26,
           title: "Destination: East Cobb, GA",
           desc: "Final destination via GA-120 East (Roswell Rd)."
+        },
+        {
+          coords: [32.9972, -85.0289],
+          label: "A",
+          color: "#dc2626",
+          size: 22,
+          title: "Reference — Rally Point A: Waffle House (I-85 Exit 13)",
+          desc: "110 Timberwolf Dr, LaGrange, GA 30240. Off-route reference if using Halfway Rendezvous plan."
         }
       ];
 
@@ -753,8 +735,6 @@ html_content = """<!DOCTYPE html>
       });
 
       // 5-Mile x 5-Mile Geographic Grid Overlay
-      // 1 deg lat ~= 69.05 mi -> 5 mi ~= 0.07241 deg lat
-      // At mean lat 33.3 deg, 1 deg lon ~= 69.17 * cos(33.3 deg) ~= 57.82 mi -> 5 mi ~= 0.08647 deg lon
       const gridLayer = L.layerGroup().addTo(map);
       const latStep = 5 / 69.05;
       const lonStep = 5 / (69.17 * Math.cos(33.3 * Math.PI / 180));
@@ -785,24 +765,24 @@ html_content = """<!DOCTYPE html>
       const views = [
         {
           id: 0,
-          heading: "Overview — Full Route B Corridor",
-          dist: "~140 miles total",
-          cue: "Atlanta & Interstate Bypass: Auburn (US-29 N) → LaGrange (US-27 N) → Carrollton (GA-61 N) → Dallas (GA-120 E) → East Cobb. Click any dashed sheet box to zoom in.",
-          bounds: [[32.55, -85.55], [34.06, -84.35]]
+          heading: "Overview — Full Route B Corridor (via Roanoke, AL)",
+          dist: "~153 miles total",
+          cue: "Auburn (US-431 N) → Roanoke (AL-22 E / GA-34 E) → Franklin (US-27 N) → Carrollton (GA-61 N) → Dallas (GA-120 E) → East Cobb. Click any dashed sheet box to zoom in.",
+          bounds: [[32.55, -85.56], [34.06, -84.35]]
         },
         {
           id: 1,
-          heading: "Sheet 1 — Auburn, AL to LaGrange, GA",
+          heading: "Sheet 1 — Auburn, AL to Roanoke, AL",
           dist: "~45 miles",
-          cue: "Take US-29 N through Opelika, Lanett, and West Point (enter ET +1 hr) into LaGrange — or I-85 N to Exit 13 (Waffle House / McDonald's / Great Wolf Lodge).",
-          bounds: [[32.57, -85.54], [33.09, -84.96]]
+          cue: "From Auburn, connect through Opelika onto US-431 North; travel north through LaFayette and Five Points directly into Roanoke, AL (Central Time).",
+          bounds: [[32.56, -85.56], [33.21, -85.22]]
         },
         {
           id: 2,
-          heading: "Sheet 2 — LaGrange to Carrollton, GA",
-          dist: "~50 miles",
-          cue: "In LaGrange, transition onto US-27 North; proceed through Franklin (~25 mi) and continue north on US-27 to Carrollton (~25 mi).",
-          bounds: [[33.00, -85.32], [33.63, -84.86]]
+          heading: "Sheet 2 — Roanoke, AL to Carrollton, GA (via Franklin)",
+          dist: "~47 miles",
+          cue: "In Roanoke, take AL-22 East across the GA line (becomes GA-34 E, enter ET +1 hr) into Franklin (~22 mi); turn north on US-27 N through Roopville to Carrollton (~25 mi).",
+          bounds: [[33.10, -85.44], [33.63, -84.98]]
         },
         {
           id: 3,
@@ -841,7 +821,6 @@ html_content = """<!DOCTYPE html>
           setView(v.id);
         });
 
-        // Sheet corner tag
         const topLeft = [v.bounds[1][0], v.bounds[0][1]];
         L.marker(topLeft, {
           interactive: true,
@@ -860,7 +839,7 @@ html_content = """<!DOCTYPE html>
 
       // State & UI bindings
       let currentView = 0;
-      let currentBasemap = "voyager";
+      let currentBasemap = "osm";
       let gridVisible = true;
 
       const tabs = document.querySelectorAll(".tab");
@@ -884,7 +863,6 @@ html_content = """<!DOCTYPE html>
         prevBtn.disabled = currentView === 0;
         nextBtn.disabled = currentView === views.length - 1;
 
-        // Show bounding boxes only on Overview
         if (currentView === 0) {
           if (!map.hasLayer(sheetBoxesLayer)) map.addLayer(sheetBoxesLayer);
         } else {
@@ -953,12 +931,3 @@ html_content = """<!DOCTYPE html>
   </script>
 </body>
 </html>
-"""
-
-assert "gemini" not in html_content.lower(), "Found unexpected reference!"
-filename = "route_b_west_side_bypass_map.html"
-with open(filename, "w", encoding="utf-8") as f:
-    f.write(html_content)
-
-print(f"Saved {filename} ({len(html_content):,} bytes). Zero Gemini references verified.")
-
