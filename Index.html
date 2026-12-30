@@ -1,0 +1,964 @@
+html_content = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Route B — West-Side Bypass Map (Auburn, AL to East Cobb, GA)</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-light: #f8fafc;
+      --border: #334155;
+      --border-light: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-inv: #f8fafc;
+      --accent: #ea580c;
+      --accent-hover: #c2410c;
+      --blue: #2563eb;
+      --emerald: #059669;
+      --amber: #d97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-dark);
+      color: var(--text-main);
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      background: var(--bg-dark);
+      color: var(--text-inv);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .badge {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .title-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .title {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .subtitle {
+      font-size: 11px;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .ctrl-select,
+    .ctrl-btn {
+      background: var(--bg-panel);
+      color: var(--text-inv);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .ctrl-select:hover,
+    .ctrl-btn:hover {
+      background: #334155;
+    }
+
+    .ctrl-btn.active {
+      background: var(--blue);
+      border-color: #3b82f6;
+      color: #fff;
+    }
+
+    .ctrl-btn.briefing-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      background: #162032;
+      border-bottom: 1px solid var(--border);
+      padding: 0 8px;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab {
+      background: transparent;
+      color: #cbd5e1;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    .tab:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab.active {
+      color: #fff;
+      border-bottom-color: var(--accent);
+      background: rgba(234, 88, 12, 0.12);
+    }
+
+    /* Map container */
+    .map-stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      background: #e2e8f0;
+    }
+
+    /* Legend pill */
+    .map-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 600;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(4px);
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 11px;
+      color: var(--text-main);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      pointer-events: none;
+    }
+
+    .pill-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .line-swatch {
+      width: 18px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .line-swatch.primary { background: var(--accent); }
+    .line-swatch.alt {
+      background: repeating-linear-gradient(
+        to right,
+        #2563eb 0 5px,
+        transparent 5px 8px
+      );
+    }
+    .line-swatch.grid {
+      background: repeating-linear-gradient(
+        to right,
+        #64748b 0 3px,
+        transparent 3px 6px
+      );
+      height: 1px;
+    }
+
+    /* Briefing Drawer */
+    .drawer {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      bottom: 10px;
+      width: 330px;
+      max-width: calc(100% - 20px);
+      z-index: 700;
+      background: rgba(255, 255, 255, 0.97);
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .drawer.open {
+      display: flex;
+    }
+
+    .drawer-header {
+      background: var(--bg-dark);
+      color: #fff;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .drawer-close {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    .drawer-close:hover {
+      color: #fff;
+    }
+
+    .drawer-body {
+      padding: 12px;
+      overflow-y: auto;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .alert-box {
+      background: #fff7ed;
+      border-left: 3px solid var(--accent);
+      padding: 7px 9px;
+      border-radius: 4px;
+      font-size: 11.5px;
+    }
+
+    .brief-section h4 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 2px;
+    }
+
+    .brief-section ul {
+      padding-left: 16px;
+    }
+
+    .brief-section li {
+      margin-bottom: 4px;
+    }
+
+    /* Footer Cue Bar */
+    .footer {
+      background: var(--bg-light);
+      border-top: 1px solid #cbd5e1;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .cue-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .cue-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cue-dist {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: #ffedd5;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .cue-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .step-btn {
+      background: #fff;
+      color: var(--text-main);
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .step-btn:hover:not(:disabled) {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .step-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Custom Leaflet markers & labels */
+    .custom-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: #fff;
+      font-weight: 700;
+      font-size: 11px;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+    }
+
+    .sheet-label {
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 640px) {
+      .subtitle,
+      .map-pill {
+        display: none;
+      }
+      .cue-text {
+        white-space: normal;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <span class="badge">Route B</span>
+        <div class="title-wrap">
+          <div class="title">Auburn, AL &rarr; East Cobb, GA &bull; West-Side Bypass</div>
+          <div class="subtitle">~140 mi &bull; US-29 N &rarr; US-27 N &rarr; GA-61 N &rarr; GA-120 E &bull; 5-Mile Grid Overlay</div>
+        </div>
+      </div>
+      <div class="controls">
+        <select id="basemapSelect" class="ctrl-select" aria-label="Basemap">
+          <option value="voyager" selected>CartoDB Voyager</option>
+          <option value="osm">OpenStreetMap</option>
+          <option value="topo">OpenTopoMap</option>
+        </select>
+        <button id="gridToggle" class="ctrl-btn active" type="button">5-Mi Grid: ON</button>
+        <button id="briefingToggle" class="ctrl-btn briefing-btn" type="button">Briefing</button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabBar" role="tablist">
+      <button class="tab active" data-view="0" role="tab">Overview</button>
+      <button class="tab" data-view="1" role="tab">Sheet 1: Auburn &rarr; LaGrange</button>
+      <button class="tab" data-view="2" role="tab">Sheet 2: LaGrange &rarr; Carrollton</button>
+      <button class="tab" data-view="3" role="tab">Sheet 3: Carrollton &rarr; Dallas</button>
+      <button class="tab" data-view="4" role="tab">Sheet 4: Dallas &rarr; East Cobb</button>
+    </nav>
+
+    <main class="map-stage">
+      <div id="map"></div>
+
+      <div class="map-pill" aria-hidden="true">
+        <div class="pill-row"><span class="line-swatch primary"></span> Route B (West-Side Bypass)</div>
+        <div class="pill-row"><span class="line-swatch alt"></span> Alternate Connector (I-85 / US-278)</div>
+        <div class="pill-row"><span class="line-swatch grid"></span> 5 mi &times; 5 mi Reference Grid</div>
+      </div>
+
+      <aside class="drawer" id="briefingDrawer" aria-label="Quick Reference Briefing">
+        <div class="drawer-header">
+          <span>Comms-Down Quick Reference</span>
+          <button class="drawer-close" id="briefingClose" type="button" aria-label="Close">&times;</button>
+        </div>
+        <div class="drawer-body">
+          <div class="alert-box">
+            <strong>Time Zone Notice:</strong> Auburn, AL is <strong>Central Time (CT)</strong>. LaGrange &amp; East Cobb, GA are <strong>Eastern Time (ET, +1 hr)</strong>. All rendezvous times are in <strong>ET</strong>.
+          </div>
+
+          <div class="brief-section">
+            <h4>Standing Triggers</h4>
+            <ul>
+              <li><strong>Half-Tank Rule:</strong> Keep fuel &ge; 1/2 tank in Auburn (zero fuel stops required to Exit 13 or East Cobb).</li>
+              <li><strong>Comms-Down Trigger:</strong> Cellular AND internet completely down for 12+ continuous hours &rarr; depart at first light next morning.</li>
+            </ul>
+          </div>
+
+          <div class="brief-section">
+            <h4>Halfway Rendezvous (I-85 Exit 13, LaGrange)</h4>
+            <ul>
+              <li><strong>Rally Point A (Primary):</strong> Waffle House, 110 Timberwolf Dr, LaGrange, GA 30240 (45 mi N of Auburn).</li>
+              <li><strong>Rally Point B (Backup):</strong> McDonald&rsquo;s, 2408 Whitesville Rd, LaGrange, GA 30240.</li>
+              <li><strong>Zero-GPS Landmark:</strong> Great Wolf Lodge (150 Tom Hall Pkwy) visible from I-85 at Exit 13.</li>
+              <li><strong>Meet-Up Windows:</strong> Days 2, 3, and 4 from <strong>12:00 PM &ndash; 1:00 PM ET</strong> (hold 60 min in outer parking perimeter).</li>
+            </ul>
+          </div>
+
+          <div class="brief-section">
+            <h4>Offline Radio Channels</h4>
+            <ul>
+              <li><strong>NOAA Weather Radio:</strong> 162.550 MHz</li>
+              <li><strong>Atlanta Emergency / Traffic:</strong> WSB AM 750 / 95.5 FM</li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <div class="cue-info">
+        <div class="cue-title">
+          <span id="cueHeading">Overview &mdash; Full Route B Corridor</span>
+          <span class="cue-dist" id="cueDist">~140 miles total</span>
+        </div>
+        <div class="cue-text" id="cueText">
+          Click any sheet tab or dashed map box to inspect each leg in detail.
+        </div>
+      </div>
+      <div class="stepper">
+        <button id="prevBtn" class="step-btn" type="button" disabled>&larr; Prev</button>
+        <button id="nextBtn" class="step-btn" type="button">Next &rarr;</button>
+      </div>
+    </footer>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
+  <script>
+    (function () {
+      // Base tile layers (HTTPS-only)
+      const basemaps = {
+        voyager: L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+          attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
+          subdomains: "abcd",
+          maxZoom: 19
+        }),
+        osm: L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "&copy; OpenStreetMap contributors",
+          maxZoom: 19
+        }),
+        topo: L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
+          attribution: "Map data: &copy; OpenStreetMap contributors, SRTM | Style: &copy; OpenTopoMap",
+          maxZoom: 17
+        })
+      };
+
+      const map = L.map("map", {
+        center: [33.32, -85.00],
+        zoom: 9,
+        layers: [basemaps.voyager],
+        zoomControl: true
+      });
+
+      L.control.scale({ imperial: true, metric: false, position: "bottomleft" }).addTo(map);
+
+      // Route B primary polyline (US-29 N -> US-27 N -> GA-61 N -> GA-120 E)
+      const routeBCoords = [
+        [32.6099, -85.4808], // Auburn, AL
+        [32.6454, -85.3783], // Opelika (US-29 N)
+        [32.7350, -85.2900], // Cusseta / US-29 N
+        [32.8685, -85.1905], // Lanett, AL
+        [32.8779, -85.1833], // West Point, GA (AL/GA border, ET)
+        [32.9972, -85.0289], // LaGrange Exit 13 / Rally Point A area
+        [33.0393, -85.0313], // LaGrange, GA (US-27 N)
+        [33.1620, -85.0680], // US-27 N north of LaGrange
+        [33.2776, -85.0980], // Franklin, GA
+        [33.4320, -85.0910], // Roopville / US-27 N
+        [33.5801, -85.0766], // Carrollton, GA (GA-61 N)
+        [33.6580, -84.9960], // GA-61 N toward Villa Rica
+        [33.7321, -84.9191], // Villa Rica, GA (crossing I-20)
+        [33.8350, -84.8810], // GA-61 N north of Villa Rica
+        [33.9237, -84.8408], // Dallas, GA (GA-120 E)
+        [33.9310, -84.7150], // GA-120 E (Charles Hardy Pkwy / Dallas Hwy)
+        [33.9526, -84.5499], // Marietta, GA (GA-120 E / Roswell Rd)
+        [33.9635, -84.5130], // Crossing I-75 corridor
+        [33.9837, -84.4273]  // East Cobb, GA
+      ];
+
+      // Alternate connectors (I-85 N to Exit 13; US-278 through Hiram)
+      const i85Connector = [
+        [32.6099, -85.4808],
+        [32.6330, -85.3550],
+        [32.7800, -85.2150],
+        [32.8750, -85.1450],
+        [32.9911, -85.0302],
+        [32.9972, -85.0289]
+      ];
+
+      const hiramConnector = [
+        [33.9237, -84.8408],
+        [33.8762, -84.7627], // Hiram (US-278)
+        [33.8680, -84.6850], // Powder Springs Rd / US-278 E
+        [33.9526, -84.5499]  // Marietta
+      ];
+
+      // Route layers
+      L.polyline(routeBCoords, {
+        color: "#ffffff",
+        weight: 7,
+        opacity: 0.85
+      }).addTo(map);
+
+      L.polyline(routeBCoords, {
+        color: "#ea580c",
+        weight: 4,
+        opacity: 0.95
+      }).addTo(map);
+
+      L.polyline(i85Connector, {
+        color: "#2563eb",
+        weight: 2.5,
+        dashArray: "6, 6",
+        opacity: 0.8
+      }).addTo(map).bindTooltip("Optional I-85 N to Exit 13", { sticky: true });
+
+      L.polyline(hiramConnector, {
+        color: "#2563eb",
+        weight: 2.5,
+        dashArray: "6, 6",
+        opacity: 0.8
+      }).addTo(map).bindTooltip("Optional US-278 East via Hiram", { sticky: true });
+
+      // Markers
+      function makePin(label, color, size) {
+        return L.divIcon({
+          className: "",
+          html: '<div class="custom-pin" style="background:' + color + ';width:' + size + 'px;height:' + size + 'px;">' + label + "</div>",
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2]
+        });
+      }
+
+      const waypoints = [
+        {
+          coords: [32.6099, -85.4808],
+          label: "S",
+          color: "#059669",
+          size: 26,
+          title: "Start: Auburn, AL (Central Time)",
+          desc: "Depart north on US-29 N through Opelika, Lanett, and West Point (or I-85 N to Exit 13/14)."
+        },
+        {
+          coords: [32.8779, -85.1833],
+          label: "TZ",
+          color: "#475569",
+          size: 22,
+          title: "West Point, GA (AL/GA Border)",
+          desc: "Cross into Georgia &amp; Eastern Time (+1 hour). Continue US-29 N into LaGrange."
+        },
+        {
+          coords: [32.9972, -85.0289],
+          label: "A",
+          color: "#dc2626",
+          size: 26,
+          title: "Rally Point A: Waffle House (Exit 13)",
+          desc: "110 Timberwolf Dr, LaGrange, GA 30240. Primary halfway rendezvous (45 mi N of Auburn). Days 2&ndash;4, 12:00&ndash;1:00 PM ET."
+        },
+        {
+          coords: [32.9911, -85.0302],
+          label: "B",
+          color: "#d97706",
+          size: 22,
+          title: "Rally Point B (Backup): McDonald's",
+          desc: "2408 Whitesville Rd, LaGrange, GA 30240. Immediately off Exit 13 ramps if Rally Point A is inaccessible."
+        },
+        {
+          coords: [32.9965, -85.0365],
+          label: "L",
+          color: "#2563eb",
+          size: 20,
+          title: "Zero-GPS Landmark: Great Wolf Lodge",
+          desc: "150 Tom Hall Pkwy. Visible from I-85 at Exit 13 to verify exit identity without GPS."
+        },
+        {
+          coords: [33.0393, -85.0313],
+          label: "1",
+          color: "#ea580c",
+          size: 22,
+          title: "LaGrange, GA",
+          desc: "Transition from US-29 N onto US-27 North toward Franklin."
+        },
+        {
+          coords: [33.2776, -85.0980],
+          label: "2",
+          color: "#ea580c",
+          size: 22,
+          title: "Franklin, GA",
+          desc: "~25 miles north of LaGrange on US-27 N. Continue north on US-27 toward Carrollton."
+        },
+        {
+          coords: [33.5801, -85.0766],
+          label: "3",
+          color: "#ea580c",
+          size: 22,
+          title: "Carrollton, GA",
+          desc: "~25 miles north of Franklin. Turn onto GA-61 North toward Villa Rica."
+        },
+        {
+          coords: [33.7321, -84.9191],
+          label: "4",
+          color: "#ea580c",
+          size: 22,
+          title: "Villa Rica, GA",
+          desc: "~15 miles NE of Carrollton on GA-61 N. Cross I-20 and continue north toward Dallas."
+        },
+        {
+          coords: [33.9237, -84.8408],
+          label: "5",
+          color: "#ea580c",
+          size: 22,
+          title: "Dallas, GA",
+          desc: "Turn east onto GA-120 East (Dallas Hwy / Charles Hardy Pkwy) toward Marietta (~18 mi)."
+        },
+        {
+          coords: [33.9526, -84.5499],
+          label: "6",
+          color: "#ea580c",
+          size: 22,
+          title: "Marietta, GA",
+          desc: "Continue straight on GA-120 East (Roswell Rd), crossing the I-75 corridor."
+        },
+        {
+          coords: [33.9837, -84.4273],
+          label: "E",
+          color: "#059669",
+          size: 26,
+          title: "Destination: East Cobb, GA",
+          desc: "Final destination via GA-120 East (Roswell Rd)."
+        }
+      ];
+
+      waypoints.forEach(function (wp) {
+        L.marker(wp.coords, { icon: makePin(wp.label, wp.color, wp.size) })
+          .addTo(map)
+          .bindPopup("<strong>" + wp.title + "</strong><br/>" + wp.desc);
+      });
+
+      // 5-Mile x 5-Mile Geographic Grid Overlay
+      // 1 deg lat ~= 69.05 mi -> 5 mi ~= 0.07241 deg lat
+      // At mean lat 33.3 deg, 1 deg lon ~= 69.17 * cos(33.3 deg) ~= 57.82 mi -> 5 mi ~= 0.08647 deg lon
+      const gridLayer = L.layerGroup().addTo(map);
+      const latStep = 5 / 69.05;
+      const lonStep = 5 / (69.17 * Math.cos(33.3 * Math.PI / 180));
+      const minLat = 32.40, maxLat = 34.25;
+      const minLon = -85.75, maxLon = -84.15;
+
+      for (let lat = minLat; lat <= maxLat; lat += latStep) {
+        L.polyline([[lat, minLon], [lat, maxLon]], {
+          color: "#475569",
+          weight: 0.7,
+          opacity: 0.32,
+          dashArray: "3, 4",
+          interactive: false
+        }).addTo(gridLayer);
+      }
+
+      for (let lon = minLon; lon <= maxLon; lon += lonStep) {
+        L.polyline([[minLat, lon], [maxLat, lon]], {
+          color: "#475569",
+          weight: 0.7,
+          opacity: 0.32,
+          dashArray: "3, 4",
+          interactive: false
+        }).addTo(gridLayer);
+      }
+
+      // Sheet definitions (Overview + 4 detail sheets)
+      const views = [
+        {
+          id: 0,
+          heading: "Overview — Full Route B Corridor",
+          dist: "~140 miles total",
+          cue: "Atlanta & Interstate Bypass: Auburn (US-29 N) → LaGrange (US-27 N) → Carrollton (GA-61 N) → Dallas (GA-120 E) → East Cobb. Click any dashed sheet box to zoom in.",
+          bounds: [[32.55, -85.55], [34.06, -84.35]]
+        },
+        {
+          id: 1,
+          heading: "Sheet 1 — Auburn, AL to LaGrange, GA",
+          dist: "~45 miles",
+          cue: "Take US-29 N through Opelika, Lanett, and West Point (enter ET +1 hr) into LaGrange — or I-85 N to Exit 13 (Waffle House / McDonald's / Great Wolf Lodge).",
+          bounds: [[32.57, -85.54], [33.09, -84.96]]
+        },
+        {
+          id: 2,
+          heading: "Sheet 2 — LaGrange to Carrollton, GA",
+          dist: "~50 miles",
+          cue: "In LaGrange, transition onto US-27 North; proceed through Franklin (~25 mi) and continue north on US-27 to Carrollton (~25 mi).",
+          bounds: [[33.00, -85.32], [33.63, -84.86]]
+        },
+        {
+          id: 3,
+          heading: "Sheet 3 — Carrollton to Dallas, GA",
+          dist: "~28 miles",
+          cue: "In Carrollton, take GA-61 North through Villa Rica (~15 mi, crossing I-20) and continue north to Dallas (or connect east via US-278 through Hiram).",
+          bounds: [[33.54, -85.15], [33.97, -84.72]]
+        },
+        {
+          id: 4,
+          heading: "Sheet 4 — Dallas to East Cobb, GA",
+          dist: "~24 miles",
+          cue: "Turn east onto GA-120 East (Dallas Hwy / Charles Hardy Pkwy) into Marietta (~18 mi); continue straight on GA-120 East (Roswell Rd) across I-75 into East Cobb.",
+          bounds: [[33.83, -84.89], [34.04, -84.38]]
+        }
+      ];
+
+      // Overview clickable sheet bounding boxes
+      const sheetBoxesLayer = L.layerGroup().addTo(map);
+      views.slice(1).forEach(function (v) {
+        const rect = L.rectangle(v.bounds, {
+          color: "#0f172a",
+          weight: 1.5,
+          dashArray: "6, 4",
+          fillColor: "#2563eb",
+          fillOpacity: 0.06
+        }).addTo(sheetBoxesLayer);
+
+        rect.on("mouseover", function () {
+          rect.setStyle({ fillOpacity: 0.16, color: "#ea580c", weight: 2 });
+        });
+        rect.on("mouseout", function () {
+          rect.setStyle({ fillOpacity: 0.06, color: "#0f172a", weight: 1.5 });
+        });
+        rect.on("click", function () {
+          setView(v.id);
+        });
+
+        // Sheet corner tag
+        const topLeft = [v.bounds[1][0], v.bounds[0][1]];
+        L.marker(topLeft, {
+          interactive: true,
+          icon: L.divIcon({
+            className: "",
+            html: '<div class="sheet-label">Sheet ' + v.id + "</div>",
+            iconSize: [58, 20],
+            iconAnchor: [-4, 4]
+          })
+        })
+          .addTo(sheetBoxesLayer)
+          .on("click", function () {
+            setView(v.id);
+          });
+      });
+
+      // State & UI bindings
+      let currentView = 0;
+      let currentBasemap = "voyager";
+      let gridVisible = true;
+
+      const tabs = document.querySelectorAll(".tab");
+      const cueHeading = document.getElementById("cueHeading");
+      const cueDist = document.getElementById("cueDist");
+      const cueText = document.getElementById("cueText");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+
+      function setView(index) {
+        currentView = Math.max(0, Math.min(views.length - 1, index));
+        const v = views[currentView];
+
+        tabs.forEach(function (t) {
+          t.classList.toggle("active", Number(t.dataset.view) === currentView);
+        });
+
+        cueHeading.textContent = v.heading;
+        cueDist.textContent = v.dist;
+        cueText.textContent = v.cue;
+        prevBtn.disabled = currentView === 0;
+        nextBtn.disabled = currentView === views.length - 1;
+
+        // Show bounding boxes only on Overview
+        if (currentView === 0) {
+          if (!map.hasLayer(sheetBoxesLayer)) map.addLayer(sheetBoxesLayer);
+        } else {
+          if (map.hasLayer(sheetBoxesLayer)) map.removeLayer(sheetBoxesLayer);
+        }
+
+        map.fitBounds(v.bounds, { padding: [22, 22], animate: true });
+      }
+
+      tabs.forEach(function (t) {
+        t.addEventListener("click", function () {
+          setView(Number(t.dataset.view));
+        });
+      });
+
+      prevBtn.addEventListener("click", function () {
+        setView(currentView - 1);
+      });
+
+      nextBtn.addEventListener("click", function () {
+        setView(currentView + 1);
+      });
+
+      document.getElementById("basemapSelect").addEventListener("change", function (e) {
+        const next = e.target.value;
+        if (next === currentBasemap) return;
+        map.removeLayer(basemaps[currentBasemap]);
+        basemaps[next].addTo(map);
+        currentBasemap = next;
+      });
+
+      const gridToggle = document.getElementById("gridToggle");
+      gridToggle.addEventListener("click", function () {
+        gridVisible = !gridVisible;
+        if (gridVisible) {
+          gridLayer.addTo(map);
+          gridToggle.classList.add("active");
+          gridToggle.textContent = "5-Mi Grid: ON";
+        } else {
+          map.removeLayer(gridLayer);
+          gridToggle.classList.remove("active");
+          gridToggle.textContent = "5-Mi Grid: OFF";
+        }
+      });
+
+      const briefingDrawer = document.getElementById("briefingDrawer");
+      const briefingToggle = document.getElementById("briefingToggle");
+      const briefingClose = document.getElementById("briefingClose");
+
+      function setBriefing(open) {
+        briefingDrawer.classList.toggle("open", open);
+        briefingToggle.classList.toggle("active", open);
+      }
+
+      briefingToggle.addEventListener("click", function () {
+        setBriefing(!briefingDrawer.classList.contains("open"));
+      });
+
+      briefingClose.addEventListener("click", function () {
+        setBriefing(false);
+      });
+
+      // Initial fit
+      setView(0);
+    })();
+  </script>
+</body>
+</html>
+"""
+
+assert "gemini" not in html_content.lower(), "Found unexpected reference!"
+filename = "route_b_west_side_bypass_map.html"
+with open(filename, "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print(f"Saved {filename} ({len(html_content):,} bytes). Zero Gemini references verified.")
+
